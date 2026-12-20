@@ -44,7 +44,7 @@ button:hover{background:#aee0df;color:#071012}
   <div id="ammo"><div id="weaponName">RX-4 CARBINE</div><div><span id="ammoVal">30 / 120</span></div></div>
   <div id="objective"><div>SALTLINE // TERMINAL 03</div><div id="wave">RELAYS 0 / 3</div></div>
   <div id="mods"></div>
-  <div id="controls">WASD MOVE · SHIFT SPRINT · CTRL CROUCH · SPACE JUMP<br>R RELOAD · 1/2 SWITCH · RMB TOGGLE AIM · E REFOCUS · DRAG LOOK · V/B/N MODS</div>
+  <div id="controls">WASD MOVE · SHIFT SPRINT · CTRL CROUCH · SPACE JUMP<br>R RELOAD · 1/2 SWITCH · HOLD RMB TO AIM · E REFOCUS · DRAG LOOK · B/N MODS</div>
   <div id="feed"></div><div id="centerMsg"></div><div id="prompt"></div>
   <div id="menu"><div id="panel"><h1>Saltline Protocol</h1><p>Cut the relays // Reach extraction</p><button id="start">Deploy</button></div></div>
   <div id="pause"><div id="pausePanel"><h1>Paused</h1><p>Click resume or press E to return</p><button id="resume">Resume</button></div></div>
@@ -173,7 +173,7 @@ opticGroup.visible=rifleMods.optic;
 ironSightGroup.visible=!rifleMods.optic;
 function updateModsUI(){
  document.getElementById('mods').innerHTML=weapon===0
-  ?'<b>RX-4 // MODS</b><br>V · RY-OPTIC / '+(rifleMods.optic?'ON':'OFF')+'<br>N · M-COMP / '+(rifleMods.comp?'ON':'OFF')+'<br>B · ANGLED GRIP / '+(rifleMods.grip?'ON':'OFF')
+  ?'<b>RX-4 // MODS</b><br>N · M-COMP / '+(rifleMods.comp?'ON':'OFF')+'<br>B · ANGLED GRIP / '+(rifleMods.grip?'ON':'OFF')
   :'<b>M12 SIDEARM</b><br>MICRO-RDS · FLAT TRIGGER';
 }
 function toggleMod(name){
@@ -270,14 +270,14 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Digit1')switchWeapon(0);
  if(e.code==='Digit2')switchWeapon(1);
  if(e.code==='KeyR')reload();
- if(e.code==='KeyV')toggleMod('optic');
  if(e.code==='KeyN')toggleMod('comp');
  if(e.code==='KeyB')toggleMod('grip');
 });
 document.addEventListener('keyup',e=>{keys[e.code]=false});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){mouse=true;mouseLook=true;if(!locked)requestGamePointerLock()}});
-renderer.domElement.addEventListener('mousedown',e=>{if(e.button===2){ads=!ads;mouseLook=true;e.preventDefault()}});
-document.addEventListener('mouseup',e=>{if(e.button===0){mouse=false;if(!ads)mouseLook=false}if(e.button===2&&!mouse)mouseLook=false});
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===2){ads=true;mouseLook=true;e.preventDefault()}});
+document.addEventListener('mouseup',e=>{if(e.button===0){mouse=false;if(!ads)mouseLook=false}if(e.button===2){ads=false;if(!mouse)mouseLook=false}});
+window.addEventListener('blur',()=>{ads=false;mouse=false;mouseLook=false});
 renderer.domElement.oncontextmenu=e=>e.preventDefault();
 let mouse=false,mouseLook=false,ads=false;
 document.getElementById('menu').style.display='flex';
