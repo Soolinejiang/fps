@@ -16,9 +16,9 @@
 #healthbar{height:7px;background:#263036;margin-top:7px;overflow:hidden}#healthfill{height:100%;width:100%;background:#baf0e8;transition:width .12s}
 #ammo{position:absolute;right:30px;bottom:28px;text-align:right}#weaponName{font-size:12px;color:#9fb0b4;letter-spacing:2px}#ammoVal{font-size:38px;font-weight:800}
 #objective{position:absolute;right:28px;top:24px;text-align:right;font-size:14px;letter-spacing:1px}#wave{color:#ff7c74}
-#mods{position:absolute;left:28px;top:58px;font-size:10px;line-height:17px;color:#d4e4e6;letter-spacing:1px}
+#mods{position:absolute;left:28px;top:58px;font-size:10px;line-height:17px;color:#d4e4e6;letter-spacing:1px;background:rgba(8,16,20,.46);padding:6px 10px;border-left:2px solid rgba(126,169,173,.55)}
 #mods b{color:#e9f4f3;font-weight:700}
-#controls{position:absolute;left:28px;top:138px;font-size:10px;line-height:17px;color:#d7e5e6;letter-spacing:1px}
+#controls{position:absolute;left:28px;top:142px;font-size:10px;line-height:17px;color:#d7e5e6;letter-spacing:1px;background:rgba(8,16,20,.38);padding:6px 10px;border-left:2px solid rgba(126,169,173,.35)}
 #hit{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%) scale(.4);opacity:0;border:2px solid #fff;transition:opacity .08s,transform .08s}
 .damaged{position:absolute;inset:0;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(180,0,0,.85));transition:opacity .12s}
 #centerMsg{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;letter-spacing:3px;text-align:center;opacity:0;transition:opacity .2s}
@@ -46,7 +46,7 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 <div id="hud">
 <div id="cross"><i id="lt" class="tick"></i><i id="rt" class="tick"></i><i id="ut" class="tick"></i><i id="dt" class="tick"></i></div>
 <div id="hit"></div><div id="damaged" class="damaged"></div><div id="arrow" class="arrow"></div>
-<div id="health"><span id="armorLabel" data-i18n="hud.armor">生命值</span> / <b id="hpText">100</b><div id="healthbar"><div id="healthfill"></div></div></div>
+<div id="health"><span id="healthLabel" data-i18n="hud.health">生命值</span> / <b id="hpText">100</b><div id="healthbar"><div id="healthfill"></div></div></div>
 <div id="ammo"><div id="weaponName">RX-4 卡宾枪</div><div><span id="ammoVal">30 / 120</span></div></div>
 <div id="objective"><div id="objTitle" data-i18n="obj.title">盐线 // 03 号终端</div><div id="wave">中继站 0 / 3</div></div>
 <div id="fps">帧率 -- FPS</div>
@@ -76,7 +76,7 @@ window.__loadThree=function(done){
   function ok(){if(settled)return;settled=true;clearTimeout(timer);window.THREE?done(null):next()}
   function fail(){if(settled)return;settled=true;clearTimeout(timer);next()}
   s.onload=ok;s.onerror=fail;
-  timer=setTimeout(fail,8000);
+  timer=setTimeout(fail,5000);
   document.head.appendChild(s);
  })();
 };
@@ -89,6 +89,7 @@ window.__loadThree=function(done){
 <script>
 function __gameMain(){
 'use strict';
+const DEBUG=/[?&]debug\b/.test(location.search);
 let seed=0xC0DA;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function r(a,b){return a+(b-a)*rnd()}
@@ -97,7 +98,7 @@ function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
 // ---- i18n (中文 / English) ----
 const I18N={
  zh:{
-  'hud.armor':'生命值','hud.controls':'WASD 移动 · SHIFT 冲刺 · C / CTRL 下蹲 · SPACE 跳跃<br>R 换弹 · 1/2 切换武器 · 按住右键瞄准 · E 恢复视角 · 拖动鼠标转视角 · B/N 配件 · L 语言','hud.fps':'帧率 {n} FPS',
+  'hud.health':'生命值','hud.controls':'WASD 移动 · SHIFT 冲刺 · C / CTRL 下蹲 · SPACE 跳跃<br>R 换弹 · 1/2 切换武器 · 按住右键瞄准 · E 恢复视角 · 拖动鼠标转视角 · B/N 配件 · L 语言','hud.fps':'帧率 {n} FPS',
   'weapon.rx4':'RX-4 卡宾枪','weapon.m12':'M12 手枪',
   'obj.title':'盐线 // 03 号终端','obj.wave':'中继站 {n} / 3','obj.extract':'撤离 // 东北方',
   'mods.title':'RX-4 // 配件','mods.comp':'N · 制退器 / {state}','mods.grip':'B · 斜握把 / {state}','mods.on':'开','mods.off':'关',
@@ -110,7 +111,7 @@ const I18N={
   'lang.btn':'EN','lang.title':'切换语言 (L)'
  },
  en:{
-  'hud.armor':'HEALTH','hud.controls':'WASD MOVE · SHIFT SPRINT · C / CTRL CROUCH · SPACE JUMP<br>R RELOAD · 1/2 SWITCH · HOLD RMB TO AIM · E REFOCUS · DRAG LOOK · B/N MODS · L LANG','hud.fps':'{n} FPS',
+  'hud.health':'HEALTH','hud.controls':'WASD MOVE · SHIFT SPRINT · C / CTRL CROUCH · SPACE JUMP<br>R RELOAD · 1/2 SWITCH · HOLD RMB TO AIM · E REFOCUS · DRAG LOOK · B/N MODS · L LANG','hud.fps':'{n} FPS',
   'weapon.rx4':'RX-4 CARBINE','weapon.m12':'M12 SIDEARM',
   'obj.title':'SALTLINE // TERMINAL 03','obj.wave':'RELAYS {n} / 3','obj.extract':'EXTRACT // NORTH-EAST',
   'mods.title':'RX-4 // MODS','mods.comp':'N · COMPENSATOR / {state}','mods.grip':'B · ANGLED GRIP / {state}','mods.on':'ON','mods.off':'OFF',
@@ -129,7 +130,7 @@ function t(key,vars){
  if(vars)for(const k in vars)s=s.split('{'+k+'}').join(vars[k]);
  return s;
 }
-let endWin=false,feedKey='',feedVars=null,centerKey='',centerVars=null,arrowAngle=0,arrowTimer=0;
+let endWin=false,feedKey='',feedVars=null,centerKey='',centerVars=null,arrowAngle=0,arrowTimer=0,arrowSrc=null;
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.title=t('menu.title');
@@ -146,11 +147,12 @@ const host=document.getElementById('game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x35464b);scene.fog=new THREE.FogExp2(0x394b50,.007);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.05,220);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.55;
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;host.appendChild(renderer.domElement);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;host.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();const el=document.getElementById('err');el.textContent=lang==='en'?'Graphics context was lost. Please reload the page.':'图形上下文丢失，请刷新页面重新进入。';el.style.display='flex'},false);
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const hemi=new THREE.HemisphereLight(0xd8f2f4,0x586365,1.15);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xe4f6ed,1.55);sun.position.set(-25,35,-15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xd8f2f4,0x586365,1.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xe4f6ed,1.4);sun.position.set(-25,35,-15);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
 function canvasTex(base,detail){
  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
  x.fillStyle=base;x.fillRect(0,0,512,512);
@@ -213,7 +215,7 @@ boxLocal(gunGroup,.32,.16,.5,.7,.02,.02,matView(0x454d4f));boxLocal(gunGroup,.12
 // Fixed iron sights.
 const sightMetal=matView(0x171c1e);
 const ironSightGroup=new THREE.Group();gunGroup.add(ironSightGroup);ironSightGroup.visible=true;
-const rearAperture=new THREE.Mesh(new THREE.TorusGeometry(.085,.010,10,24),sightMetal);
+const rearAperture=new THREE.Mesh(new THREE.TorusGeometry(.058,.008,10,24),sightMetal);
 rearAperture.rotation.y=Math.PI/2;rearAperture.position.set(-.43,.34,.02);ironSightGroup.add(rearAperture);
 boxLocal(ironSightGroup,.07,.07,.22,-.43,.17,.02,sightMetal);
 const frontSightPost=boxLocal(ironSightGroup,.045,.18,.035,.66,.25,.02,sightMetal);
@@ -363,7 +365,7 @@ function moveEnemy(e,dx,dz,sideX,sideZ){
 }
 function spawnEnemy(type,x,z){
  const m=enemyMesh(type),y=type==='drone'?r(4,7):0,spot=findFreeSpot(type,x,z,y);
- let e={type,mesh:m,hp:type==='drone'?80:120,alive:true,state:'patrol',reaction:r(.3,.8),notice:0,fire:0,strafe:r(-1,1),hit:0,death:0,hoverY:type==='drone'?r(4.5,6.5):0,velocity:new THREE.Vector3(),lastShot:0};
+ let e={type,mesh:m,hp:type==='drone'?80:120,alive:true,state:'patrol',reaction:r(.3,.8),notice:0,fire:0,strafe:r(-1,1),hit:0,death:0,hoverY:type==='drone'?r(4.5,6.5):0,velocity:new THREE.Vector3()};
  m.position.set(spot.x,e.hoverY||y,spot.z);m.userData.enemy=e;enemies.push(e);return e;
 }
 let spawnPoints=[[-34,-30],[34,-32],[-36,30],[36,34],[-3,-38],[38,8],[-40,-5]];
@@ -373,7 +375,7 @@ const relays=[];
 [[ -32,-22],[30,-25],[0,32]].forEach((p,i)=>{
  const g=new THREE.Group();g.position.set(p[0],0,p[1]);
  let frame=new THREE.Mesh(new THREE.BoxGeometry(2.6,4.2,1.2),dark);frame.position.y=2.1;g.add(frame);
- let core=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.18,12),new THREE.MeshStandardMaterial({color:0x55b3b1,emissive:0x197c78,emissiveIntensity:2,roughness:.25}));core.rotation.x=Math.PI/2;core.position.set(0,2.45,.68);g.add(core);
+ let core=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.18,12),new THREE.MeshStandardMaterial({color:0x55b3b1,emissive:0x197c78,emissiveIntensity:1.25,roughness:.25}));core.rotation.x=Math.PI/2;core.position.set(0,2.45,.68);g.add(core);
  g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});
  scene.add(g);let light=new THREE.PointLight(0x55d3cc,1.4,12);light.position.set(p[0],2.8,p[1]);scene.add(light);
  let relay={mesh:g,core,light,hp:180,alive:true,coreLight:light,index:i};
@@ -400,6 +402,7 @@ function shell(){if(shellActive>=24)return null;let s;if(shellPool.length)s=shel
 const keys={};let yaw=0,pitch=0,locked=false,hasLockedOnce=false,paused=false,gameStarted=false,gameOver=false;
 let pointerFallback=false,lockFails=0;
 function enableMouseFallback(){if(gameStarted&&!gameOver){pointerFallback=true;locked=false;paused=false;document.getElementById('pause').style.display='none';showFeed('feed.pointer')}}
+function pauseFallback(){if(gameStarted&&!gameOver&&!paused&&pointerFallback){paused=true;ads=false;mouse=false;mouseLook=false;for(const k in keys)keys[k]=false;vel.set(0,0,0);document.getElementById('pause').style.display='flex'}}
 function pointerLockFailed(){
  // browsers refuse pointer lock for about a second after Esc: keep the pause panel up so the next click retries
  lockFails++;
@@ -408,7 +411,7 @@ function pointerLockFailed(){
 }
 function requestGamePointerLock(){try{const request=renderer.domElement.requestPointerLock();if(request&&typeof request.catch==='function')request.catch(pointerLockFailed)}catch(e){pointerLockFailed()}}
 document.getElementById('start').onclick=e=>{e.currentTarget.blur();initAudioSafe();gameStarted=true;document.getElementById('menu').classList.add('hidden');requestGamePointerLock()};
-function resumeGame(){if(!gameStarted||gameOver||!paused)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();paused=false;document.getElementById('pause').style.display='none';requestGamePointerLock()}
+function resumeGame(){if(!gameStarted||gameOver||!paused)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();paused=false;document.getElementById('pause').style.display='none';if(!pointerFallback)requestGamePointerLock()}
 document.getElementById('pause').addEventListener('click',e=>{e.stopPropagation();resumeGame()});
 document.getElementById('retry').onclick=()=>location.reload();
 document.getElementById('langBtn').onclick=e=>{e.stopPropagation();e.currentTarget.blur();toggleLang()};
@@ -428,7 +431,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey)e.preventDefault();
  }
  if(!gameStarted||gameOver)return;
- if(e.code==='KeyE'&&!locked){paused=false;document.getElementById('pause').style.display='none';requestGamePointerLock();return}
+ if(e.code==='KeyE'&&!locked){paused=false;document.getElementById('pause').style.display='none';if(!pointerFallback)requestGamePointerLock();return}
  if(paused)return;
  if(e.repeat)return;
  if(e.code==='Digit1')switchWeapon(0);
@@ -441,7 +444,8 @@ document.addEventListener('keyup',e=>{keys[e.code]=false});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){mouse=true;mouseLook=true;if(!locked&&!pointerFallback)requestGamePointerLock()}});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===2){ads=true;mouseLook=true;e.preventDefault()}});
 document.addEventListener('mouseup',e=>{if(e.button===0){mouse=false;if(!ads)mouseLook=false}if(e.button===2){ads=false;if(!mouse)mouseLook=false}});
-window.addEventListener('blur',()=>{ads=false;mouse=false;mouseLook=false;for(const k in keys)keys[k]=false});
+window.addEventListener('blur',()=>{ads=false;mouse=false;mouseLook=false;for(const k in keys)keys[k]=false;pauseFallback()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFallback()});
 window.addEventListener('beforeunload',e=>{if(gameStarted&&!gameOver){e.preventDefault();e.returnValue=''}});
 renderer.domElement.oncontextmenu=e=>e.preventDefault();
 let mouse=false,mouseLook=false,ads=false;
@@ -495,7 +499,7 @@ function shoot(){
  const w=weapons[weapon];
  if(gameOver||reloading||fireTimer>0)return;
  if(w.ammo<=0){if(w.reserve>0){reload();return}if(performance.now()-emptyMsgAt>1500){emptyMsgAt=performance.now();showFeed('feed.empty')}return}
- w.ammo--;fireTimer=w.semi?.12:w.rate;recoil=Math.min(recoil+.10*(weapon===0&&rifleMods.comp ? .65 : 1),.19);spreadHeat=Math.min(spreadHeat+(w.semi?.035:.06)*(weapon===0&&rifleMods.grip ? .65 : 1),.55);pitch=clamp(pitch+r(.006,.012),-1.48,1.48);gunSound(weapon);shell();
+ w.ammo--;fireTimer=w.rate;recoil=Math.min(recoil+.10*(weapon===0&&rifleMods.comp ? .65 : 1),.19);spreadHeat=Math.min(spreadHeat+(w.semi?.035:.06)*(weapon===0&&rifleMods.grip ? .65 : 1),.55);pitch=clamp(pitch+r(.006,.012),-1.48,1.48);gunSound(weapon);shell();
  const flash=weapon?muzzleMeshPistol:muzzleMesh;muzzleLight.intensity=5;flash.visible=true;setTimeout(()=>{flash.visible=false;muzzleLight.intensity=0},28);
  for(let i=0;i<w.pellets;i++){
  let aimSpread=w.spread*(1+spreadHeat)*(1-adsAmount*.68);
@@ -509,9 +513,9 @@ function shoot(){
  }else spark(camera.position.clone().add(dir.multiplyScalar(70)));
  }
  updateAmmo();
- if(w.ammo===0){const firedWeapon=weapon;setTimeout(()=>{if(weapon===firedWeapon)reload()},110)}
+ if(w.ammo===0){const firedWeapon=weapon;setTimeout(()=>{if(weapon===firedWeapon&&gameStarted&&!paused&&!gameOver)reload()},110)}
 }
-let relaysDestroyed=0,waveFlash=0;
+let relaysDestroyed=0;
 function destroyRelay(relay){
  if(!relay.alive)return;relay.alive=false;
  scene.remove(relay.mesh);scene.remove(relay.light);
@@ -534,6 +538,7 @@ function showDamageArrow(from){
  if(!from)return;
  const dx=from.x-pos.x,dz=from.z-pos.z;
  if(dx*dx+dz*dz<1e-4)return;
+ arrowSrc={x:from.x,z:from.z};
  // bearing relative to camera yaw: 0° = straight ahead (arrow points up), clockwise positive
  const rx=dx*Math.cos(yaw)-dz*Math.sin(yaw),fy=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
  arrowAngle=Math.atan2(rx,fy)*180/Math.PI;
@@ -541,7 +546,7 @@ function showDamageArrow(from){
  el.style.transform='rotate('+arrowAngle.toFixed(1)+'deg)';
  el.style.opacity=1;
  clearTimeout(arrowTimer);
- arrowTimer=setTimeout(()=>{el.style.opacity=0},900);
+ arrowTimer=setTimeout(()=>{el.style.opacity=0;arrowSrc=null},900);
 }
 function showHit(){let el=document.getElementById('hit');el.style.opacity=1;el.style.transform='translate(-50%,-50%) scale(1)';clearTimeout(showHit.to);showHit.to=setTimeout(()=>{el.style.opacity=0;el.style.transform='translate(-50%,-50%) scale(.4)'},100)}
 function enemyUpdate(e,dt,t){
@@ -570,9 +575,14 @@ function enemyUpdate(e,dt,t){
 }
 function enemyShoot(e,from){
  if(!e.alive)return;
- let dir=new THREE.Vector3(camera.position.x-from.x,camera.position.y-from.y,camera.position.z-from.z).normalize();
- let ray=new THREE.Raycaster(from.clone().add(dir.clone().multiplyScalar(.6)),dir,0,28);let hit=ray.intersectObjects(bulletBlockers,false)[0];
- if(!hit||hit.distance>from.distanceTo(camera.position)*.8){takeDamage(e.type==='drone'?7:5,from)}
+ // 枪口：猎犬抬到头部高度，无人机用悬停高度；起点不再沿射线前移，避免贴墙时落进掩体内部
+ const ox=from.x,oy=e.type==='drone'?from.y:from.y+.9,oz=from.z;
+ let dir=new THREE.Vector3(camera.position.x-ox,camera.position.y-oy,camera.position.z-oz);
+ const dist=dir.length();dir.normalize();
+ let ray=new THREE.Raycaster(new THREE.Vector3(ox,oy,oz),dir,0,28);
+ let los=bulletBlockers.slice();relays.forEach(r=>{if(r.alive)los.push(r.mesh)});
+ let hit=ray.intersectObjects(los,true)[0];
+ if(!hit||hit.distance>=dist-.05){takeDamage(e.type==='drone'?7:5,from)}
  if(e.type==='drone'){tone(180,.08,.035,'sawtooth')}else tone(100,.07,.04,'square')
 }
 function takeDamage(amount,from){
@@ -582,7 +592,7 @@ function takeDamage(amount,from){
  if(hp<=0)endGame(false)
 }
 function deathEnemy(e){
- e.alive=false;e.death=1.2;burst(e.mesh.position.clone().add(new THREE.Vector3(0,.8,0)),24,0xff7047);tone(48,.5,.18,'sawtooth');
+ e.alive=false;e.death=1.2;e.velocity.set(0,0,0);burst(e.mesh.position.clone().add(new THREE.Vector3(0,.8,0)),24,0xff7047);tone(48,.5,.18,'sawtooth');
  showFeed('feed.kill');
 }
 function endGame(win){
@@ -592,7 +602,7 @@ function endGame(win){
 function updateRelays(dt){
  relays.forEach(rel=>{
  if(rel.alive&&rel.hp<=0)destroyRelay(rel);
- if(rel.alive){let pulse=.75+Math.sin(performance.now()*.004)*.25;rel.core.material.emissiveIntensity=pulse*2;rel.light.intensity=pulse*1.4}
+ if(rel.alive){let pulse=.75+Math.sin(performance.now()*.004)*.25;rel.core.material.emissiveIntensity=pulse*1.25;rel.light.intensity=pulse*1.1}
  });
  if(extraction.visible){
  exRing.rotation.z+=dt*.8;
@@ -600,8 +610,8 @@ function updateRelays(dt){
  }
 }
 const fpsEl=document.getElementById('fps');
-let last=performance.now(),fpsFrames=0,fpsTime=0,fps=60;
-function updateFpsUI(){fpsEl.textContent=t('hud.fps',{n:fps})}
+let last=performance.now(),fpsFrames=0,fpsTime=0,fps=0;
+function updateFpsUI(){fpsEl.textContent=t('hud.fps',{n:fps||'--'})}
 function animate(now){
  requestAnimationFrame(animate);
  let rawDt=Math.max(0,(now-last)/1000);last=now;let dt=Math.min(rawDt,.033);
@@ -614,7 +624,7 @@ function animate(now){
  if(Math.abs(eyeHeight-eyeTarget)<.001)eyeHeight=eyeTarget;
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
  let dir=new THREE.Vector3(Math.sin(yaw)*-f+Math.cos(yaw)*s,0,Math.cos(yaw)*-f-Math.sin(yaw)*s);if(dir.length())dir.normalize();
- let speed=(keys.ShiftLeft||keys.ShiftRight)?8.2:(crouch?2.2:5.2);if(keys.Space&&onGround){vel.y=JUMP_SPEED;onGround=false}
+ let speed=crouch?2.2:((keys.ShiftLeft||keys.ShiftRight)?8.2:5.2);if(keys.Space&&onGround){vel.y=JUMP_SPEED;onGround=false}
  vel.x+=(dir.x*speed-vel.x)*Math.min(1,dt*12);vel.z+=(dir.z*speed-vel.z)*Math.min(1,dt*12);
  if(!onGround)vel.y-=GRAVITY*dt;
  let nextX=pos.x+vel.x*dt;if(!playerBlocked(nextX,pos.z,feetY,eyeHeight))pos.x=nextX;else vel.x=0;
@@ -635,6 +645,7 @@ function animate(now){
  pos.y=feetY+eyeHeight;
  camera.position.copy(pos);
  camera.rotation.set(pitch,yaw,0,'YXZ');
+ if(arrowSrc){const adx=arrowSrc.x-pos.x,adz=arrowSrc.z-pos.z;arrowAngle=Math.atan2(adx*Math.cos(yaw)-adz*Math.sin(yaw),-adx*Math.sin(yaw)-adz*Math.cos(yaw))*180/Math.PI;document.getElementById('arrow').style.transform='rotate('+arrowAngle.toFixed(1)+'deg)';}
  // weapon animation
  fireTimer=Math.max(0,fireTimer-dt);recoil*=Math.exp(-dt*12);spreadHeat*=Math.exp(-dt*2.5);shake*=Math.exp(-dt*10);weaponDraw=Math.max(0,weaponDraw-dt*5);
  // damped ADS spring
@@ -646,7 +657,7 @@ function animate(now){
  let crossSpread=7+spreadHeat*34+(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD?8:0);
  document.getElementById('lt').style.left=(15-crossSpread)+'px';document.getElementById('rt').style.right=(15-crossSpread)+'px';
  document.getElementById('ut').style.top=(15-crossSpread)+'px';document.getElementById('dt').style.bottom=(15-crossSpread)+'px';
- if(reloading){
+ if(reloading&&gameStarted&&!paused&&!gameOver){
  reloadElapsed+=dt;reloading-=dt;reloadPhase=clamp(reloadElapsed/weapons[weapon].reload,0,1);
  if(reloading<=0){
  let w=weapons[weapon],need=w.mag-w.ammo,take=Math.min(need,w.reserve);w.ammo+=take;w.reserve-=take;reloading=0;reloadElapsed=0;reloadPhase=0;updateAmmo();tone(300,.06,.05);tone(520,.04,.035);
@@ -656,10 +667,10 @@ function animate(now){
  let bob=(Math.abs(vel.x)+Math.abs(vel.z))*.018;
  let bobX=Math.sin(performance.now()*.009)*bob,bobY=Math.abs(Math.sin(performance.now()*.009))*bob;
  const rig=weapon?pistolRig:gunRig;
- let reloadSnap=reloading?smooth(reloadPhase)*.45:0;
+ let reloadSnap=0;
  if(reloading){
- reloadSnap=Math.sin(reloadPhase*Math.PI)*.32;
- if(reloadPhase>.18&&reloadPhase<.62)reloadSnap+=smooth((reloadPhase-.18)/.44)*-.18;
+  reloadSnap=Math.sin(reloadPhase*Math.PI)*.32;
+  if(reloadPhase>.18&&reloadPhase<.62)reloadSnap+=smooth((reloadPhase-.18)/.44)*-.18;
  }
  let hipX=clamp(camera.aspect*(weapon?.32:.42),.16,.72);
  const adsPose=weapon?sightPose.pistol:sightPose.rifle;
@@ -688,7 +699,7 @@ function animate(now){
  if(mouse&&gameStarted&&!paused&&!gameOver){if(weapons[weapon].semi){if(!shootHeld){shoot();shootHeld=true}}else shoot()}else shootHeld=false;
  // enemy updates
  if(gameStarted&&!paused&&!gameOver){
- for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];enemyUpdate(e,dt,now);if(!e.alive&&e.death){e.death-=dt;e.mesh.rotation.z+=dt*2;e.mesh.position.y=Math.max(-.25,e.mesh.position.y-dt*.4);if(e.death<=0){scene.remove(e.mesh);enemies.splice(i,1)}}}
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];enemyUpdate(e,dt,now);if(!e.alive&&e.death){e.death-=dt;e.mesh.rotation.z+=dt*2;if(e.type==='drone'){e.velocity.y-=26*dt;e.mesh.position.y+=e.velocity.y*dt;if(e.mesh.position.y<=.28){e.mesh.position.y=.28;e.velocity.set(0,0,0);e.mesh.rotation.z=0}}else e.mesh.position.y=Math.max(-.25,e.mesh.position.y-dt*.4);if(e.death<=0){scene.remove(e.mesh);enemies.splice(i,1)}}}
  updateRelays(dt);
  }
  // particles
@@ -700,7 +711,7 @@ function animate(now){
  // camera shake
  if(shake>0){camera.position.x+=r(-shake,shake);camera.position.y+=r(-shake,shake)}
  renderer.render(scene,camera);
- window.__dbg={fps,entities:enemies.filter(e=>e.alive).length,totalEnemies:enemies.length,position:pos.toArray(),feet:feetY,eye:eyeHeight,onGround,hp,relays:relaysDestroyed,weapon:weapons[weapon].name,locked,ads:adsAmount,arrow:arrowAngle,sight:sightPose,lang};
+ if(DEBUG)window.__dbg={fps,entities:enemies.filter(e=>e.alive).length,totalEnemies:enemies.length,position:pos.toArray(),feet:feetY,eye:eyeHeight,onGround,hp,relays:relaysDestroyed,weapon:weapons[weapon].name,locked,ads:adsAmount,arrow:arrowAngle,sight:sightPose,lang};
 }
 let shootHeld=false,emptyMsgAt=0;
 applyLang();
@@ -708,13 +719,20 @@ camera.lookAt(0,1.72,-1);requestAnimationFrame(animate);
 }
 __loadThree(function(err){
  var el=document.getElementById('err');
+ var l='zh';try{if(localStorage.getItem('crossline-lang')==='en')l='en'}catch(e){}
  if(err){
-  var l='zh';try{if(localStorage.getItem('crossline-lang')==='en')l='en'}catch(e){}
   el.textContent=l==='en'?'Failed to load the 3D engine (three.js). Check your network connection, then reload the page.':'3D 引擎（three.js）加载失败，请检查网络连接后刷新页面。';
   el.style.display='flex';
   return;
  }
- __gameMain();
+ try{
+  __gameMain();
+ }catch(e){
+  el.textContent=l==='en'?'Your browser or graphics driver could not start WebGL. Enable hardware acceleration or try another browser, then reload the page.':'当前浏览器或显卡驱动无法启动 WebGL。请开启浏览器硬件加速或更换浏览器后刷新页面。';
+  el.style.display='flex';
+  try{console.error(e)}catch(_){}
+  return;
+ }
  document.getElementById('start').disabled=false;
 });
 </script>
